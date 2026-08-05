@@ -1,9 +1,12 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { api } from "../../src/api/client";
 import { ActivityEvent } from "../../src/api/types";
-import { colors } from "../../src/theme";
+import { Avatar } from "../../src/components/Avatar";
+import { EmptyState } from "../../src/components/EmptyState";
+import { colors, radius, shadow, spacing } from "../../src/theme";
 
 function describe(event: ActivityEvent): string {
   if (event.type === "RANKED_RESTAURANT") {
@@ -41,20 +44,23 @@ export default function Feed() {
 
   if (events.length === 0) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.emptyText}>No activity yet.</Text>
-        <Text style={styles.emptySubtext}>Follow people from their profile to see what they're ranking.</Text>
-      </View>
+      <EmptyState
+        emoji="👋"
+        title="No activity yet"
+        subtitle="Follow people from their profile to see what they're ranking."
+      />
     );
   }
 
   return (
     <FlatList
       style={styles.container}
+      contentContainerStyle={{ paddingVertical: spacing.lg }}
       data={events}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
         <TouchableOpacity
+          activeOpacity={0.8}
           style={styles.row}
           onPress={() => {
             if (item.type === "RANKED_RESTAURANT" && item.restaurant) {
@@ -64,12 +70,11 @@ export default function Feed() {
             }
           }}
         >
+          <Avatar name={item.actor.name} photoUrl={item.actor.avatarUrl} size={40} />
           <Text style={styles.text}>
-            <Text style={styles.name} onPress={() => router.push(`/user/${item.actorId}`)}>
-              {item.actor.name}
-            </Text>{" "}
-            {describe(item)}
+            <Text style={styles.name}>{item.actor.name}</Text> {describe(item)}
           </Text>
+          {item.type === "RANKED_RESTAURANT" && <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />}
         </TouchableOpacity>
       )}
     />
@@ -77,11 +82,19 @@ export default function Feed() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, padding: 20 },
-  emptyText: { fontSize: 16, fontWeight: "600", color: colors.text, marginBottom: 6 },
-  emptySubtext: { fontSize: 14, color: colors.textMuted, textAlign: "center" },
-  row: { padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
-  text: { fontSize: 15, color: colors.text },
+  container: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    ...shadow.sm,
+  },
+  text: { flex: 1, fontSize: 15, color: colors.text, lineHeight: 20 },
   name: { fontWeight: "700" },
 });

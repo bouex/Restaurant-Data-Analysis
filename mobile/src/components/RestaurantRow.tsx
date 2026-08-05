@@ -1,7 +1,9 @@
+import { ReactNode } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Restaurant } from "../api/types";
-import { colors } from "../theme";
+import { Avatar } from "./Avatar";
+import { colors, radius, shadow, spacing } from "../theme";
 
 export function RestaurantRow({
   restaurant,
@@ -9,16 +11,27 @@ export function RestaurantRow({
   rank,
 }: {
   restaurant: Restaurant;
-  rightSlot?: React.ReactNode;
+  rightSlot?: ReactNode;
   rank?: number;
 }) {
   const router = useRouter();
   return (
-    <TouchableOpacity style={styles.row} onPress={() => router.push(`/restaurant/${restaurant.id}`)}>
-      {rank !== undefined && <Text style={styles.rank}>{rank}</Text>}
+    <TouchableOpacity
+      activeOpacity={0.8}
+      style={styles.card}
+      onPress={() => router.push(`/restaurant/${restaurant.id}`)}
+    >
+      {rank !== undefined && (
+        <View style={styles.rankBadge}>
+          <Text style={styles.rankText}>{rank}</Text>
+        </View>
+      )}
+      <Avatar name={restaurant.name} photoUrl={restaurant.photoUrl} size={48} square />
       <View style={styles.info}>
-        <Text style={styles.name}>{restaurant.name}</Text>
-        <Text style={styles.meta}>
+        <Text style={styles.name} numberOfLines={1}>
+          {restaurant.name}
+        </Text>
+        <Text style={styles.meta} numberOfLines={1}>
           {restaurant.city}
           {restaurant.cuisineTags.length ? ` · ${restaurant.cuisineTags[0]}` : ""}
         </Text>
@@ -29,17 +42,23 @@ export function RestaurantRow({
 }
 
 const styles = StyleSheet.create({
-  row: {
+  card: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    gap: spacing.md,
+    ...shadow.sm,
   },
-  rank: { width: 24, textAlign: "center", fontWeight: "700", color: colors.textMuted },
+  rankBadge: {
+    width: 22,
+    alignItems: "center",
+  },
+  rankText: { fontWeight: "800", color: colors.textFaint, fontSize: 15 },
   info: { flex: 1 },
-  name: { fontSize: 16, fontWeight: "600", color: colors.text },
+  name: { fontSize: 16, fontWeight: "700", color: colors.text },
   meta: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
 });

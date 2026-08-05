@@ -3,7 +3,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { api } from "../../src/api/client";
 import { Bucket, Restaurant, StartRankingResult } from "../../src/api/types";
-import { bucketLabels, colors } from "../../src/theme";
+import { Avatar } from "../../src/components/Avatar";
+import { bucketColors, bucketEmoji, bucketLabels, colors, radius, shadow, spacing } from "../../src/theme";
 
 const BUCKETS: Bucket[] = ["LIKED", "FINE", "DISLIKED"];
 
@@ -71,27 +72,31 @@ export default function RankFlow() {
   if (!session) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>How was {newRestaurant.name}?</Text>
-        {BUCKETS.map((bucket) => (
-          <TouchableOpacity key={bucket} style={styles.bucketButton} onPress={() => pickBucket(bucket)} disabled={submitting}>
-            <Text style={styles.bucketText}>{bucketLabels[bucket]}</Text>
-          </TouchableOpacity>
-        ))}
-        {submitting && <ActivityIndicator color={colors.primary} style={{ marginTop: 16 }} />}
+        <Text style={styles.title}>How was</Text>
+        <Text style={styles.restaurantName}>{newRestaurant.name}?</Text>
+        <View style={{ marginTop: spacing.xl }}>
+          {BUCKETS.map((bucket) => (
+            <TouchableOpacity
+              key={bucket}
+              style={styles.bucketButton}
+              onPress={() => pickBucket(bucket)}
+              disabled={submitting}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.bucketDot, { backgroundColor: bucketColors[bucket] }]}>
+                <Text style={styles.bucketEmoji}>{bucketEmoji[bucket]}</Text>
+              </View>
+              <Text style={styles.bucketText}>{bucketLabels[bucket]}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {submitting && <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.lg }} />}
         {error && <Text style={styles.error}>{error}</Text>}
       </View>
     );
   }
 
-  if (session.done) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
-
-  if (!compareRestaurant) {
+  if (session.done || !compareRestaurant) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.primary} />
@@ -101,45 +106,72 @@ export default function RankFlow() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Which did you prefer?</Text>
+      <Text style={styles.compareTitle}>Which did you prefer?</Text>
       <View style={styles.compareRow}>
-        <TouchableOpacity style={styles.compareCard} onPress={() => pickWinner("new")} disabled={submitting}>
-          <Text style={styles.compareText}>{newRestaurant.name}</Text>
+        <TouchableOpacity style={styles.compareCard} onPress={() => pickWinner("new")} disabled={submitting} activeOpacity={0.85}>
+          <Avatar name={newRestaurant.name} photoUrl={newRestaurant.photoUrl} size={56} square />
+          <Text style={styles.compareText} numberOfLines={2}>
+            {newRestaurant.name}
+          </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.compareCard} onPress={() => pickWinner("existing")} disabled={submitting}>
-          <Text style={styles.compareText}>{compareRestaurant.name}</Text>
+
+        <View style={styles.vsBadge}>
+          <Text style={styles.vsText}>VS</Text>
+        </View>
+
+        <TouchableOpacity style={styles.compareCard} onPress={() => pickWinner("existing")} disabled={submitting} activeOpacity={0.85}>
+          <Avatar name={compareRestaurant.name} photoUrl={compareRestaurant.photoUrl} size={56} square />
+          <Text style={styles.compareText} numberOfLines={2}>
+            {compareRestaurant.name}
+          </Text>
         </TouchableOpacity>
       </View>
-      {submitting && <ActivityIndicator color={colors.primary} style={{ marginTop: 16 }} />}
+      {submitting && <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.lg }} />}
       {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: 20, justifyContent: "center" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  title: { fontSize: 20, fontWeight: "700", color: colors.text, textAlign: "center", marginBottom: 24 },
+  container: { flex: 1, backgroundColor: colors.bg, padding: spacing.xl, justifyContent: "center" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  title: { fontSize: 20, fontWeight: "600", color: colors.textMuted, textAlign: "center" },
+  restaurantName: { fontSize: 26, fontWeight: "800", color: colors.text, textAlign: "center", marginTop: 2 },
   bucketButton: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 18,
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadow.sm,
   },
-  bucketText: { fontSize: 16, fontWeight: "600", color: colors.text },
-  compareRow: { flexDirection: "row", gap: 12 },
+  bucketDot: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  bucketEmoji: { fontSize: 20 },
+  bucketText: { fontSize: 16, fontWeight: "700", color: colors.text },
+  compareTitle: { fontSize: 19, fontWeight: "800", color: colors.text, textAlign: "center", marginBottom: spacing.xl },
+  compareRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   compareCard: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 24,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 140,
+    gap: spacing.md,
+    minHeight: 160,
+    ...shadow.sm,
   },
-  compareText: { fontSize: 17, fontWeight: "700", color: colors.text, textAlign: "center" },
-  error: { color: colors.disliked, marginTop: 16, textAlign: "center" },
+  compareText: { fontSize: 16, fontWeight: "700", color: colors.text, textAlign: "center" },
+  vsBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  vsText: { fontSize: 11, fontWeight: "800", color: colors.primary },
+  error: { color: colors.disliked, marginTop: spacing.lg, textAlign: "center" },
 });

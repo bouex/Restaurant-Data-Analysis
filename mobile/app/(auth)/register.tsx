@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "expo-router";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text } from "react-native";
 import { useAuth } from "../../src/auth/AuthContext";
-import { colors } from "../../src/theme";
+import { Button } from "../../src/components/Button";
+import { TextField } from "../../src/components/TextField";
+import { colors, spacing } from "../../src/theme";
 
 export default function Register() {
   const { register } = useAuth();
@@ -28,51 +30,30 @@ export default function Register() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Text style={styles.title}>Create your account</Text>
+      <Text style={styles.subtitle}>Start building your list of Lebanon's best.</Text>
 
-      <TextInput style={styles.input} placeholder="Name" value={name} onChangeText={setName} />
-      <TextInput style={styles.input} placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername} />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password (min 8 characters)"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <TextField placeholder="Name" value={name} onChangeText={setName} />
+      <TextField placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername} />
+      <TextField placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <TextField placeholder="Password (min 8 characters)" secureTextEntry value={password} onChangeText={setPassword} />
 
       {error && <Text style={styles.error}>{error}</Text>}
 
-      <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={submitting}>
-        {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign up</Text>}
-      </TouchableOpacity>
+      <Button label="Sign up" onPress={handleSubmit} loading={submitting} style={{ marginTop: spacing.xs }} />
 
       <Link href="/(auth)/login" style={styles.link}>
-        <Text>Already have an account? Log in</Text>
+        <Text style={styles.linkText}>Already have an account? <Text style={styles.linkAccent}>Log in</Text></Text>
       </Link>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background },
-  title: { fontSize: 26, fontWeight: "700", color: colors.text, textAlign: "center", marginBottom: 32 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 12,
-    fontSize: 16,
-  },
-  button: { backgroundColor: colors.primary, borderRadius: 10, padding: 16, alignItems: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  error: { color: colors.disliked, marginBottom: 12, textAlign: "center" },
-  link: { marginTop: 20, textAlign: "center", color: colors.primary },
+  container: { flex: 1, justifyContent: "center", padding: spacing.xl, backgroundColor: colors.bg },
+  title: { fontSize: 26, fontWeight: "800", color: colors.text, textAlign: "center" },
+  subtitle: { fontSize: 14, color: colors.textMuted, textAlign: "center", marginTop: spacing.xs, marginBottom: spacing.xl },
+  error: { color: colors.disliked, marginBottom: spacing.md, textAlign: "center", fontSize: 14 },
+  link: { marginTop: spacing.xl },
+  linkText: { textAlign: "center", color: colors.textMuted, fontSize: 14 },
+  linkAccent: { color: colors.primary, fontWeight: "700" },
 });

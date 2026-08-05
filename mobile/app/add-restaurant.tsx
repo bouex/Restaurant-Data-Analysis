@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { api } from "../src/api/client";
 import { Region } from "../src/api/types";
-import { colors } from "../src/theme";
+import { Button } from "../src/components/Button";
+import { TextField } from "../src/components/TextField";
+import { colors, radius, spacing } from "../src/theme";
 
-const REGIONS: Region[] = ["BEIRUT", "MOUNT_LEBANON", "NORTH", "SOUTH", "BEKAA"];
+const REGIONS: { value: Region; label: string }[] = [
+  { value: "BEIRUT", label: "Beirut" },
+  { value: "MOUNT_LEBANON", label: "Mount Lebanon" },
+  { value: "NORTH", label: "North" },
+  { value: "SOUTH", label: "South" },
+  { value: "BEKAA", label: "Bekaa" },
+];
 
 export default function AddRestaurant() {
   const router = useRouter();
@@ -49,54 +57,56 @@ export default function AddRestaurant() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
+    <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.xl }}>
       <Text style={styles.title}>Add a new place</Text>
+      <Text style={styles.subtitle}>Help fill in the map for everyone else.</Text>
 
-      <TextInput style={styles.input} placeholder="Name" value={name} onChangeText={setName} />
-      <TextInput style={styles.input} placeholder="Address" value={address} onChangeText={setAddress} />
-      <TextInput style={styles.input} placeholder="City / area" value={city} onChangeText={setCity} />
-      <TextInput style={styles.input} placeholder="Cuisine tags (comma separated)" value={cuisines} onChangeText={setCuisines} />
+      <TextField placeholder="Name" value={name} onChangeText={setName} />
+      <TextField placeholder="Address" value={address} onChangeText={setAddress} />
+      <TextField placeholder="City / area" value={city} onChangeText={setCity} />
+      <TextField placeholder="Cuisine tags (comma separated)" value={cuisines} onChangeText={setCuisines} />
 
-      <Text style={styles.label}>Region</Text>
+      <Text style={styles.label}>REGION</Text>
       <View style={styles.regionRow}>
         {REGIONS.map((r) => (
           <TouchableOpacity
-            key={r}
-            style={[styles.regionChip, region === r && styles.regionChipActive]}
-            onPress={() => setRegion(r)}
+            key={r.value}
+            style={[styles.regionChip, region === r.value && styles.regionChipActive]}
+            onPress={() => setRegion(r.value)}
+            activeOpacity={0.8}
           >
-            <Text style={[styles.regionText, region === r && styles.regionTextActive]}>{r.replace("_", " ")}</Text>
+            <Text style={[styles.regionText, region === r.value && styles.regionTextActive]}>{r.label}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
       {error && <Text style={styles.error}>{error}</Text>}
 
-      <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={submitting}>
-        {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Add place</Text>}
-      </TouchableOpacity>
+      <Button label="Add place" onPress={handleSubmit} loading={submitting} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  title: { fontSize: 22, fontWeight: "700", color: colors.text, marginBottom: 20 },
-  label: { fontSize: 14, color: colors.textMuted, marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 12,
-    fontSize: 16,
+  container: { flex: 1, backgroundColor: colors.bg },
+  title: { fontSize: 22, fontWeight: "800", color: colors.text },
+  subtitle: { fontSize: 14, color: colors.textMuted, marginTop: spacing.xs, marginBottom: spacing.xl },
+  label: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+    color: colors.textFaint,
+    marginBottom: spacing.sm,
   },
-  regionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 },
-  regionChip: { borderWidth: 1, borderColor: colors.border, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14 },
-  regionChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  regionText: { color: colors.text },
+  regionRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.xl },
+  regionChip: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  regionChipActive: { backgroundColor: colors.primary },
+  regionText: { color: colors.text, fontWeight: "600", fontSize: 13 },
   regionTextActive: { color: "#fff" },
-  button: { backgroundColor: colors.primary, borderRadius: 10, padding: 16, alignItems: "center" },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  error: { color: colors.disliked, marginBottom: 12, textAlign: "center" },
+  error: { color: colors.disliked, marginBottom: spacing.md, textAlign: "center" },
 });

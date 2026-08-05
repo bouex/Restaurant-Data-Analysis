@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { api } from "../../src/api/client";
 import { Bucket, Restaurant } from "../../src/api/types";
+import { Avatar } from "../../src/components/Avatar";
+import { Button } from "../../src/components/Button";
 import { ScoreBadge } from "../../src/components/ScoreBadge";
-import { bucketLabels, colors } from "../../src/theme";
+import { bucketLabels, colors, radius, shadow, spacing } from "../../src/theme";
 
 interface Detail {
   restaurant: Restaurant;
@@ -41,20 +43,27 @@ export default function RestaurantDetail() {
   const { restaurant, crowdScore, myEntry } = detail;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
-      <Text style={styles.name}>{restaurant.name}</Text>
-      <Text style={styles.address}>
-        {restaurant.address}, {restaurant.city}
-      </Text>
-      {restaurant.cuisineTags.length > 0 && <Text style={styles.tags}>{restaurant.cuisineTags.join(" · ")}</Text>}
+    <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.lg }}>
+      <View style={styles.headerCard}>
+        <Avatar name={restaurant.name} photoUrl={restaurant.photoUrl} size={72} square />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.name}>{restaurant.name}</Text>
+          <Text style={styles.address}>
+            {restaurant.address}, {restaurant.city}
+          </Text>
+          {restaurant.cuisineTags.length > 0 && <Text style={styles.tags}>{restaurant.cuisineTags.join(" · ")}</Text>}
+        </View>
+      </View>
 
       <View style={styles.scoreRow}>
         <View style={styles.scoreBox}>
-          <Text style={styles.scoreLabel}>Crowd score</Text>
+          <Text style={styles.scoreLabel}>CROWD SCORE</Text>
           {crowdScore.average !== null ? (
             <>
-              <ScoreBadge score={crowdScore.average} />
-              <Text style={styles.raterCount}>{crowdScore.count} rater{crowdScore.count === 1 ? "" : "s"}</Text>
+              <ScoreBadge score={crowdScore.average} size={52} />
+              <Text style={styles.raterCount}>
+                {crowdScore.count} rater{crowdScore.count === 1 ? "" : "s"}
+              </Text>
             </>
           ) : (
             <Text style={styles.raterCount}>Not ranked yet</Text>
@@ -63,32 +72,43 @@ export default function RestaurantDetail() {
 
         {myEntry && (
           <View style={styles.scoreBox}>
-            <Text style={styles.scoreLabel}>Your score</Text>
-            <ScoreBadge score={myEntry.score} bucket={myEntry.bucket} />
+            <Text style={styles.scoreLabel}>YOUR SCORE</Text>
+            <ScoreBadge score={myEntry.score} bucket={myEntry.bucket} size={52} />
             <Text style={styles.raterCount}>{bucketLabels[myEntry.bucket]}</Text>
           </View>
         )}
       </View>
 
-      {!myEntry && (
-        <TouchableOpacity style={styles.button} onPress={() => router.push(`/rank/${restaurant.id}`)}>
-          <Text style={styles.buttonText}>Rank it</Text>
-        </TouchableOpacity>
-      )}
+      {!myEntry && <Button label="Rank it" onPress={() => router.push(`/rank/${restaurant.id}`)} />}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  name: { fontSize: 24, fontWeight: "700", color: colors.text },
-  address: { fontSize: 14, color: colors.textMuted, marginTop: 6 },
-  tags: { fontSize: 14, color: colors.textMuted, marginTop: 4 },
-  scoreRow: { flexDirection: "row", gap: 24, marginTop: 24, marginBottom: 24 },
-  scoreBox: { alignItems: "flex-start", gap: 6 },
-  scoreLabel: { fontSize: 13, color: colors.textMuted },
+  container: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  headerCard: {
+    flexDirection: "row",
+    gap: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    ...shadow.sm,
+  },
+  name: { fontSize: 21, fontWeight: "800", color: colors.text },
+  address: { fontSize: 13, color: colors.textMuted, marginTop: spacing.xs },
+  tags: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  scoreRow: {
+    flexDirection: "row",
+    gap: spacing.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.xl,
+    ...shadow.sm,
+  },
+  scoreBox: { alignItems: "flex-start", gap: spacing.sm },
+  scoreLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.6, color: colors.textFaint },
   raterCount: { fontSize: 12, color: colors.textMuted },
-  button: { backgroundColor: colors.primary, borderRadius: 10, padding: 16, alignItems: "center" },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

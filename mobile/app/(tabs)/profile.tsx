@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../src/auth/AuthContext";
 import { api } from "../../src/api/client";
 import { PublicUser } from "../../src/api/types";
-import { colors } from "../../src/theme";
+import { Avatar } from "../../src/components/Avatar";
+import { TextField } from "../../src/components/TextField";
+import { colors, radius, shadow, spacing } from "../../src/theme";
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -34,31 +37,44 @@ export default function Profile() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.name}>{user.name}</Text>
-      <Text style={styles.username}>@{user.username}</Text>
-
-      {stats && (
-        <View style={styles.statsRow}>
-          <Text style={styles.stat}>{stats.followerCount} followers</Text>
-          <Text style={styles.stat}>{stats.followingCount} following</Text>
+      <View style={styles.header}>
+        <Avatar name={user.name} photoUrl={user.avatarUrl} size={64} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.name}>{user.name}</Text>
+          <Text style={styles.username}>@{user.username}</Text>
+          {stats && (
+            <View style={styles.statsRow}>
+              <Text style={styles.stat}>
+                <Text style={styles.statNumber}>{stats.followerCount}</Text> followers
+              </Text>
+              <Text style={styles.stat}>
+                <Text style={styles.statNumber}>{stats.followingCount}</Text> following
+              </Text>
+            </View>
+          )}
         </View>
-      )}
+      </View>
 
-      <Text style={styles.sectionLabel}>Find people</Text>
-      <TextInput style={styles.input} placeholder="Search by name or username" value={query} onChangeText={setQuery} />
+      <Text style={styles.sectionLabel}>FIND PEOPLE</Text>
+      <TextField placeholder="Search by name or username" value={query} onChangeText={setQuery} style={{ marginHorizontal: spacing.lg }} />
 
       <FlatList
         data={results}
         keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg }}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.userRow} onPress={() => router.push(`/user/${item.id}`)}>
-            <Text style={styles.userName}>{item.name}</Text>
-            <Text style={styles.userUsername}>@{item.username}</Text>
+          <TouchableOpacity style={styles.userRow} activeOpacity={0.8} onPress={() => router.push(`/user/${item.id}`)}>
+            <Avatar name={item.name} photoUrl={item.avatarUrl} size={36} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.userName}>{item.name}</Text>
+              <Text style={styles.userUsername}>@{item.username}</Text>
+            </View>
           </TouchableOpacity>
         )}
       />
 
-      <TouchableOpacity style={styles.logoutButton} onPress={logout}>
+      <TouchableOpacity style={styles.logoutButton} onPress={logout} activeOpacity={0.7}>
+        <Ionicons name="log-out-outline" size={18} color={colors.disliked} />
         <Text style={styles.logoutText}>Log out</Text>
       </TouchableOpacity>
     </View>
@@ -66,16 +82,39 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: 20 },
-  name: { fontSize: 22, fontWeight: "700", color: colors.text },
-  username: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
-  statsRow: { flexDirection: "row", gap: 20, marginTop: 12, marginBottom: 24 },
-  stat: { fontSize: 14, color: colors.text },
-  sectionLabel: { fontSize: 13, color: colors.textMuted, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 12, marginBottom: 12 },
-  userRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  userName: { fontSize: 15, fontWeight: "600", color: colors.text },
+  container: { flex: 1, backgroundColor: colors.bg },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    margin: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    ...shadow.sm,
+  },
+  name: { fontSize: 19, fontWeight: "800", color: colors.text },
+  username: { fontSize: 13, color: colors.textMuted, marginTop: 1 },
+  statsRow: { flexDirection: "row", gap: spacing.lg, marginTop: spacing.sm },
+  stat: { fontSize: 13, color: colors.textMuted },
+  statNumber: { color: colors.text, fontWeight: "700" },
+  sectionLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+    color: colors.textFaint,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  userRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
+  userName: { fontSize: 15, fontWeight: "700", color: colors.text },
   userUsername: { fontSize: 13, color: colors.textMuted },
-  logoutButton: { marginTop: "auto", padding: 16, alignItems: "center" },
-  logoutText: { color: colors.disliked, fontWeight: "600" },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    padding: spacing.lg,
+  },
+  logoutText: { color: colors.disliked, fontWeight: "700" },
 });

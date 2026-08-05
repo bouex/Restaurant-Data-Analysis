@@ -1,17 +1,23 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Bucket } from "../api/types";
-import { bucketColors } from "../theme";
+import { Bucket, colors } from "../theme";
 
-export function ScoreBadge({ score, bucket }: { score: number; bucket?: Bucket }) {
-  const color = bucket ? bucketColors[bucket] : "#555";
+function colorForScore(score: number): string {
+  if (score >= 6.9) return colors.liked;
+  if (score >= 3.4) return colors.fine;
+  return colors.disliked;
+}
+
+export function ScoreBadge({ score, bucket, size = 40 }: { score: number; bucket?: Bucket; size?: number }) {
+  const color = bucket ? { LIKED: colors.liked, FINE: colors.fine, DISLIKED: colors.disliked }[bucket] : colorForScore(score);
+
   return (
-    <View style={[styles.badge, { backgroundColor: color }]}>
-      <Text style={styles.text}>{score.toFixed(1)}</Text>
+    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
+      <Text style={[styles.text, { fontSize: size * 0.36 }]}>{score.toFixed(1)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, minWidth: 44, alignItems: "center" },
-  text: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  circle: { alignItems: "center", justifyContent: "center" },
+  text: { color: "#fff", fontWeight: "800" },
 });
