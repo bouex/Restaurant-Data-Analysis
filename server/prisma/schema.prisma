@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Region {
+  BEIRUT
+  MOUNT_LEBANON
+  NORTH
+  SOUTH
+  BEKAA
+}
+
+enum Bucket {
+  LIKED
+  FINE
+  DISLIKED
+}
+
+enum ActivityType {
+  RANKED_RESTAURANT
+  FOLLOWED_USER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  username     String   @unique
+  name         String
+  avatarUrl    String?
+  bio          String?
+  createdAt    DateTime @default(now())
+
+  listEntries    ListEntry[]
+  activityEvents ActivityEvent[]        @relation("Actor")
+  targetedEvents ActivityEvent[]        @relation("TargetUser")
+  following      Follow[]               @relation("Follower")
+  followers      Follow[]               @relation("Following")
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+}
+
+model Restaurant {
+  id                 String   @id @default(cuid())
+  googlePlaceId      String?  @unique
+  name               String
+  address            String
+  city               String
+  region             Region
+  lat                Float
+  lng                Float
+  cuisineTags        String[]
+  priceLevel         Int?
+  phone              String?
+  photoUrl           String?
+  googleRating       Float?
+  googleRatingCount  Int?
+  createdAt          DateTime @default(now())
+
+  listEntries    ListEntry[]
+  activityEvents ActivityEvent[]
+
+  @@index([city])
+  @@index([region])
+}
+
+model ListEntry {
+  id           String   @id @default(cuid())
+  userId       String
+  restaurantId String
+  bucket       Bucket
+  rank         Float
+  score        Float
+  note         String?
+  visitedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId])
+  @@index([userId, bucket, rank])
+}
+
+model ActivityEvent {
+  id           String       @id @default(cuid())
+  actorId      String
+  type         ActivityType
+  restaurantId String?
+  targetUserId String?
+  createdAt    DateTime     @default(now())
+
+  actor      User        @relation("Actor", fields: [actorId], references: [id], onDelete: Cascade)
+  targetUser User?       @relation("TargetUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+}
